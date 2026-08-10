@@ -1,0 +1,29 @@
+# Template file for 'zerotier-one'
+pkgname=zerotier-one
+version=1.16.2
+revision=1
+build_style=gnu-makefile
+make_build_args="V=1"
+hostmakedepends="cargo rust pkg-config"
+makedepends="libnatpmp-devel miniupnpc-devel openssl-devel"
+short_desc="Creates virtual Ethernet networks of almost unlimited size"
+maintainer="nerdyslacker <karyan40024@gmail.com>"
+license="MPL-2.0"
+homepage="https://www.zerotier.com/"
+distfiles="https://github.com/zerotier/ZeroTierOne/archive/refs/tags/${version}.tar.gz"
+checksum=2c607f573c6e38815433af289d364a689a203b18b51125f06c4472014d0657f0
+
+pre_configure() {
+    rm -rf ext/miniupnpc
+	sed \
+		-e 's/sbin/bin/' \
+		-e 's/LDFLAGS=/LDFLAGS?=/' \
+		-e 's/RUSTFLAGS=/RUSTFLAGS?=/' \
+		-e 's/cargo build $(RUSTFLAGS)/cargo build --release --locked --target ${RUST_TARGET}/' \
+		-i make-linux.mk
+}
+
+post_install() {
+	vinstall ${FILESDIR}/zerotier-one.sysusers 644 usr/lib/sysusers.d zerotier-one.conf
+	vsv zerotier-one
+}
