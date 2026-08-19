@@ -1,0 +1,19 @@
+Both musl's <sys/sysinfo.h> and the kernel's <linux/sysinfo.h> define
+struct sysinfo, so pulling in both breaks the build on musl with
+"redefinition of 'struct sysinfo'". glibc gets away with it because its
+own <sys/sysinfo.h> obtains the definition from the kernel header via
+<linux/kernel.h>, leaving _LINUX_SYSINFO_H already defined.
+
+<sys/sysinfo.h> alone declares both struct sysinfo and sysinfo() on
+glibc and musl, so the kernel header is not needed.
+
+--- a/src/utils/SystemInfo.cpp
++++ b/src/utils/SystemInfo.cpp
+@@ -17,7 +17,6 @@
+ #include <pwd.h>
+ #include <sys/types.h>
+ #include <sys/sysinfo.h>
+-#include <linux/sysinfo.h>
+ #include <unistd.h>
+ #include <glob.h>
+ #include <pci/pci.h>
